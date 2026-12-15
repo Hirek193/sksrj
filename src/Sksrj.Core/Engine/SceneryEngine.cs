@@ -464,6 +464,7 @@ public static class SceneryRouter
                 var text = string.Join(", ", abbr.Concat(new[] { nodeAbbr }).Where(x => x.Length > 0));
                 if (blocking.Length > 0) text = text.Length == 0 ? blocking : text + ", " + blocking;
                 p.Abbreviations = text;
+                p.SimName = node.SimName; p.SimTags = node.SimTags;
                 if (existing == null) { p.NoteTop = ""; p.NoteBottom = ""; }
             }
             p.TracksToNext = outHop?.Edge.Tracks ?? inHop?.Edge.Tracks ?? TrackCount.Double;

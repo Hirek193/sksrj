@@ -68,6 +68,7 @@ restrictions** into account. The program works with both real and **fictional** 
 - **Dark mode for the schematic** – toggle on the toolbar (PDF export stays light).
 - **Automatic kilometrage** of a line from the drawing length, export of the schematic to PDF (A3) with a legend.
 - **Import of MaSzyna timetables** (text `*.txt` files from a scenery's timetable folder): posts, kilometrage, speeds, abbreviations and single/double track are added to the schematic as a line, and optionally a train card is created with the times, running times and consist from the file.
+- **Export to the simulator** – the timetable of a train in one JSON file with the times, the W4 names the stations are counted by and the drawing of the card the simulator shows under F2 ([format](docs/format-symulatora.md), in Polish).
 - **Standalone schematic files** (`*.sksrjs`) – export the schematic and import it into another project (a schematic can also be imported from a `*.sksrj` project).
 
 ### Train route from the schematic
@@ -194,6 +195,7 @@ card from Appendix 5 to Ir-11.
 ```bash
 dotnet run --project tools/Sksrj.Cli -- project.sksrj output.pdf [index|all] [a5|a4]   # cards
 dotnet run --project tools/Sksrj.Cli -- --scheme project.sksrj scheme.pdf             # schematic
+dotnet run --project tools/Sksrj.Cli -- --sim project.sksrj directory [index|all]      # timetables for the simulator
 dotnet run --project tools/Sksrj.Cli -- --sample directory                            # samples
 ```
 

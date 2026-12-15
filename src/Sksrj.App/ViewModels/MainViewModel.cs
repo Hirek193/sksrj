@@ -22,6 +22,7 @@ using Sksrj.App.Services;
 using Sksrj.Core;
 using Sksrj.Core.Dictionaries;
 using Sksrj.Core.Engine;
+using Sksrj.Core.Export;
 using Sksrj.Core.Layout;
 using Sksrj.Core.Model;
 using Sksrj.Core.Pdf;
@@ -362,6 +363,25 @@ public partial class MainViewModel : ObservableObject
             await using var fs = File.Create(path);
             PdfExporter.Export(new[] { (t, layout) }, Project.Print, fs, $"Karta rozkładu jazdy pociągu {t.TrainCategory} {t.TrainNumber}".Trim());
             Toast($"Zapisano {Path.GetFileName(path)}");
+        }
+        catch (Exception ex) { Toast("Błąd eksportu: " + ex.Message); }
+    }
+
+    /// <summary>Rozkład dla symulatora MaSzyna: plik JSON do katalogu scenerii, nazwany tak, jak rozkład w trainset.</summary>
+    [RelayCommand]
+    private async Task ExportSimulator()
+    {
+        if (SelectedTimetable == null) return;
+        var t = SelectedTimetable;
+        var path = await _dialogs.SaveSimulatorAsync(SimulatorExport.FileName(t) + SimulatorExport.Extension);
+        if (path == null) return;
+        try
+        {
+            var res = SimulatorExport.Build(Project, t, _measurer);
+            await File.WriteAllTextAsync(path, res.Json);
+            foreach (var w in res.Warnings) if (!Warnings.Contains(w)) Warnings.Add(w);
+            OnPropertyChanged(nameof(WarningCount));
+            Toast($"Zapisano {Path.GetFileName(path)}" + (res.Warnings.Count > 0 ? $" – uwag: {res.Warnings.Count}" : ""));
         }
         catch (Exception ex) { Toast("Błąd eksportu: " + ex.Message); }
     }

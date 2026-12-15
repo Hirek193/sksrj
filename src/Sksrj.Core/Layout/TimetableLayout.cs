@@ -96,6 +96,32 @@ public sealed class TimetableLayout
         return r;
     }
 
+    /// <summary>Karta jako jeden ciągły pas (bez strony tytułowej i łamania stron) – do przewijania w symulatorze.</summary>
+    public sealed class Strip
+    {
+        /// <summary>Wysokość nagłówka strony i kolumn – część, która przy przewijaniu zostaje na miejscu.</summary>
+        public const double HeaderHeight = BodyTop;
+        public PageDrawing Page { get; init; } = null!;
+        /// <summary>Położenie (góra, dół) wiersza posterunku wg indeksu w <see cref="Timetable.Points"/>; tylko posterunki drukowane.</summary>
+        public Dictionary<int, (double Top, double Bottom)> Rows { get; } = new();
+        public List<string> Warnings { get; init; } = new();
+    }
+
+    public static Strip? BuildStrip(Timetable t, PrintSettings print, ITextMeasurer m)
+    {
+        var l = new TimetableLayout(t, print, m);
+        l.BuildSections();
+        l.BuildRows();
+        if (l._rows.Count == 0) return null;
+        l.SolveVertical();
+        var n = l._rows.Count;
+        var foot = l.FootHeight(0, n - 1, true, new Canvas(new PageDrawing(), m));
+        var body = l.DrawTimetablePage(0, n - 1, 1, true, BodyTop + l._rows[^1].Bottom + foot + 14);
+        var strip = new Strip { Page = body, Warnings = l._result.Warnings };
+        foreach (var r in l._rows) strip.Rows[r.Index] = (BodyTop + r.Top, BodyTop + r.Bottom);
+        return strip;
+    }
+
     // ================================================================= model pośredni
     private sealed class Sec
     {
@@ -246,7 +272,7 @@ public sealed class TimetableLayout
     private void SimulationNote(Canvas c)
     {
         if (!_print.SimulationNote || string.IsNullOrWhiteSpace(_print.SimulationNoteText)) return;
-        c.Text(ML, PageH - 9, _print.SimulationNoteText.Trim(), new FontSpec(6, false, true), Align.Left, Rgb.Grey);
+        c.Text(ML, c.PageHeight - 9, _print.SimulationNoteText.Trim(), new FontSpec(6, false, true), Align.Left, Rgb.Grey);
     }
 
     // ================================================================= kolumny 1–4 (odcinki linii, prędkości)
@@ -703,9 +729,9 @@ public sealed class TimetableLayout
         return s.Trim();
     }
 
-    private PageDrawing DrawTimetablePage(int r0, int r1, int pageNo, bool lastPage)
+    private PageDrawing DrawTimetablePage(int r0, int r1, int pageNo, bool lastPage, double height = PageH)
     {
-        var page = new PageDrawing { Width = PageW, Height = PageH, Number = pageNo };
+        var page = new PageDrawing { Width = PageW, Height = height, Number = pageNo };
         var c = new Canvas(page, _m);
         double Y0 = _rows[r0].Top, Y1 = _rows[r1].Bottom;
         double Py(double y) => BodyTop + (y - Y0);
@@ -986,7 +1012,7 @@ public sealed class TimetableLayout
         void Time(string s, double y, bool bold)
         {
             if (ClockTime.TryParse(s, out var t))
-                c.TextSup(tx, y, t.MainText, t.SuperText, bold ? FTimeB : FTime, 6.5, 4.0);
+                c.TextSup(tx, y, t.MainText, t.SuperText, bold ? FTimeB : FTime, 6.5, 4.0, clock: true);
             else if (!string.IsNullOrWhiteSpace(s))
                 c.Text(tx, y, s.Trim(), bold ? FTimeB : FTime);
         }

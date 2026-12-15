@@ -12,6 +12,7 @@
 // Original source: https://github.com/Hirek193/sksrj
 
 using Sksrj.Core.Engine;
+using Sksrj.Core.Export;
 using Sksrj.Core.Layout;
 using Sksrj.Core.Model;
 using Sksrj.Core.Pdf;
@@ -19,6 +20,7 @@ using Sksrj.Core.Pdf;
 // Użycie:
 //   sksrj-cli <projekt.sksrj> <wyjście.pdf> [indeks-pociągu|all] [a5|a4]
 //   sksrj-cli --scheme <projekt.sksrj> <wyjście.pdf>   – plan schematyczny scenerii
+//   sksrj-cli --sim <projekt.sksrj> <katalog> [indeks-pociągu|all] – rozkłady dla symulatora MaSzyna (JSON)
 //   sksrj-cli --sample <katalog>                       – projekt przykładowy i jego PDF-y
 if (args.Length >= 2 && args[0] == "--sample")
 {
@@ -29,6 +31,7 @@ if (args.Length >= 2 && args[0] == "--sample")
     {
         var path = Path.Combine(args[1], $"przyklad{i + 1}.pdf");
         PdfExporter.ExportFile(sp.Timetables[i], sp.Print, path, RestrictionTools.Effective(sp));
+        File.WriteAllText(Path.ChangeExtension(path, SimulatorExport.Extension), SimulatorExport.Build(sp, sp.Timetables[i], new PdfTextMeasurer()).Json);
         var lr = TimetableLayout.Build(sp.Timetables[i], sp.Print, new PdfTextMeasurer(), null, RestrictionTools.Effective(sp));
         Console.WriteLine($"{path}: {lr.Pages.Count} stron");
         foreach (var w in lr.Warnings) Console.WriteLine("  ! " + w);
@@ -43,6 +46,23 @@ if (args.Length >= 3 && args[0] == "--scheme")
     var pr = ProjectSerializer.Load(args[1]);
     using var fs = File.Create(args[2]);
     PdfExporter.ExportScheme(pr.Scenery, fs);
+    return 0;
+}
+if (args.Length >= 3 && args[0] == "--sim")
+{
+    var sim = ProjectSerializer.Load(args[1]);
+    var which = args.Length > 3 ? args[3] : "all";
+    var written = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    Directory.CreateDirectory(args[2]);
+    foreach (var t in which == "all" ? sim.Timetables.ToList() : new List<Timetable> { sim.Timetables[int.Parse(which)] })
+    {
+        var path = Path.Combine(args[2], SimulatorExport.FileName(t) + SimulatorExport.Extension);
+        var res = SimulatorExport.Build(sim, t, new PdfTextMeasurer());
+        if (!written.Add(path)) Console.WriteLine($"  ! Dwa pociągi mają tę samą nazwę w symulatorze – nadpisano {path}");
+        File.WriteAllText(path, res.Json);
+        Console.WriteLine($"Zapisano {path}");
+        foreach (var w in res.Warnings) Console.WriteLine("  ! " + w);
+    }
     return 0;
 }
 if (args.Length < 2) { Console.Error.WriteLine("sksrj-cli <projekt.sksrj> <wyjście.pdf> [indeks|all] [a5|a4]"); return 1; }

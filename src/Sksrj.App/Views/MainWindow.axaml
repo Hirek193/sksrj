@@ -79,6 +79,7 @@
           <Button Classes="icon" Command="{Binding ToggleThemeCommand}" ToolTip.Tip="Motyw jasny / ciemny"><mi:MaterialIcon Kind="ThemeLightDark" /></Button>
           <Button Classes="icon" Command="{Binding ShowAboutCommand}" ToolTip.Tip="O programie, licencja i autorzy"><mi:MaterialIcon Kind="InformationOutline" /></Button>
           <Button Classes="icon" Command="{Binding TogglePreviewCommand}" ToolTip.Tip="Pokaż / ukryj podgląd"><mi:MaterialIcon Kind="DockRight" /></Button>
+          <Button Classes="icon" Command="{Binding ExportSimulatorCommand}" ToolTip.Tip="Eksport rozkładu bieżącego pociągu do symulatora MaSzyna (JSON)"><mi:MaterialIcon Kind="Train" /></Button>
           <Button Classes="outlined" Command="{Binding ExportAllPdfCommand}" Margin="8,0,0,0" ToolTip.Tip="Wszystkie karty projektu w jednym pliku PDF">
             <StackPanel Orientation="Horizontal" Spacing="8"><mi:MaterialIcon Kind="FileMultipleOutline" /><TextBlock Text="Wszystkie" /></StackPanel>
           </Button>
