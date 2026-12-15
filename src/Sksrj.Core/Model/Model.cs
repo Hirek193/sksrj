@@ -78,6 +78,8 @@ public partial class Timetable : ObservableObject
     [ObservableProperty] private string _trainCategory = "ROJ";
     [ObservableProperty] private string _trainNumber = "";
     [ObservableProperty] private string _systemNumber = "";
+    /// <summary>Nazwa rozkładu w symulatorze = nazwa eksportowanego pliku i nazwa podana w trainset (puste = rodzaj i numer pociągu).</summary>
+    [ObservableProperty] private string _simName = "";
     [ObservableProperty] private string _relationFrom = "";
     [ObservableProperty] private string _relationTo = "";
     /// <summary>Jeśli niepuste – zastępuje automatycznie składany nagłówek stron rozkładu.</summary>
@@ -235,6 +237,11 @@ public partial class RoutePoint : ObservableObject
     [ObservableProperty] private string _vmax = "";
     [ObservableProperty] private string _brakePercent = "";
     [ObservableProperty] private string _brakeType = "";
+
+    /// <summary>Nazwa w W4 scenerii, po której symulator zalicza posterunek (puste = nazwa posterunku, „-” = punkt tylko w karcie).</summary>
+    [ObservableProperty] private string _simName = "";
+    /// <summary>Dodatkowe oznaczenia symulatora oddzielone przecinkami (R2, @, drzwi_centralne=tak…) – nie są drukowane.</summary>
+    [ObservableProperty] private string _simTags = "";
 
     /// <summary>Posterunek schematu, z którego pochodzi punkt (puste = punkt dodany ręcznie).</summary>
     [ObservableProperty] private string _nodeId = "";

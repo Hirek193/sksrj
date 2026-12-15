@@ -43,8 +43,8 @@ public sealed record PolygonOp(IReadOnlyList<(double X, double Y)> Points, Rgb C
 public sealed record EllipseOp(double Cx, double Cy, double Rx, double Ry, Rgb? Fill, Rgb? Stroke, double StrokeWidth) : DrawOp;
 /// <summary>Linia łamana (opcjonalnie przerywana – długości kresek/przerw w jednostkach rysunku).</summary>
 public sealed record PolylineOp(IReadOnlyList<(double X, double Y)> Points, double Width, Rgb Color, double[]? Dash = null, bool RoundJoin = true) : DrawOp;
-/// <summary>Tekst; Y to linia bazowa.</summary>
-public sealed record TextOp(double X, double Y, string Text, FontSpec Font, Rgb Color) : DrawOp;
+/// <summary>Tekst; Y to linia bazowa. Clock – godzina „HH:MM”, którą symulator może przesunąć razem z rozkładem.</summary>
+public sealed record TextOp(double X, double Y, string Text, FontSpec Font, Rgb Color, bool Clock = false) : DrawOp;
 
 /// <summary>Strona karty (współrzędne w punktach typograficznych, oś Y w dół).</summary>
 public sealed class PageDrawing
@@ -69,6 +69,7 @@ public sealed class Canvas
     public Canvas(PageDrawing page, ITextMeasurer measurer) { _page = page; _m = measurer; }
 
     public ITextMeasurer Measurer => _m;
+    public double PageHeight => _page.Height;
     public double W(string s, FontSpec f) => string.IsNullOrEmpty(s) ? 0 : _m.Width(s, f);
 
     public void Line(double x1, double y1, double x2, double y2, double w = 0.5, Rgb? c = null) =>
@@ -95,25 +96,25 @@ public sealed class Canvas
     public void Polyline(IReadOnlyList<(double X, double Y)> pts, double w, Rgb c, double[]? dash = null) { if (pts.Count >= 2) _page.Ops.Add(new PolylineOp(pts, w, c, dash)); }
 
     /// <summary>Rysuje tekst; x to lewa krawędź / środek / prawa krawędź zależnie od wyrównania. Zwraca szerokość.</summary>
-    public double Text(double x, double baseline, string text, FontSpec f, Align a = Align.Left, Rgb? c = null, bool underline = false)
+    public double Text(double x, double baseline, string text, FontSpec f, Align a = Align.Left, Rgb? c = null, bool underline = false, bool clock = false)
     {
         if (string.IsNullOrEmpty(text)) return 0;
         var w = W(text, f);
         var x0 = a switch { Align.Center => x - w / 2, Align.Right => x - w, _ => x };
-        _page.Ops.Add(new TextOp(x0, baseline, text, f, c ?? Rgb.Black));
+        _page.Ops.Add(new TextOp(x0, baseline, text, f, c ?? Rgb.Black, clock));
         if (underline) HLine(x0, x0 + w, baseline + f.Size * 0.14, Math.Max(0.45, f.Size * 0.06), c);
         return w;
     }
 
     /// <summary>Tekst z cyfrą w indeksie górnym (np. 05:48⁵, 3⁵).</summary>
-    public double TextSup(double x, double baseline, string main, string sup, FontSpec f, double supSize, double rise, Align a = Align.Left, Rgb? c = null)
+    public double TextSup(double x, double baseline, string main, string sup, FontSpec f, double supSize, double rise, Align a = Align.Left, Rgb? c = null, bool clock = false)
     {
         var fs = f with { Size = supSize };
         var wm = W(main, f);
         var ws = string.IsNullOrEmpty(sup) ? 0 : W(sup, fs) + 0.4;
         var total = wm + ws;
         var x0 = a switch { Align.Center => x - total / 2, Align.Right => x - total, _ => x };
-        Text(x0, baseline, main, f, Align.Left, c);
+        Text(x0, baseline, main, f, Align.Left, c, clock: clock);
         if (ws > 0) Text(x0 + wm + 0.4, baseline - rise, sup, fs, Align.Left, c);
         return total;
     }

@@ -113,6 +113,11 @@ public partial class SceneryNode : ObservableObject
     [ObservableProperty] private string _openingHours = "";
     [ObservableProperty] private string _km = "";
 
+    /// <summary>Nazwa w W4 scenerii (puste = nazwa posterunku, „-” = posterunek tylko w karcie).</summary>
+    [ObservableProperty] private string _simName = "";
+    /// <summary>Dodatkowe oznaczenia symulatora (R2, @…), przenoszone do karty.</summary>
+    [ObservableProperty] private string _simTags = "";
+
     // informacje dodatkowe (nie drukowane)
     [ObservableProperty] private string _platforms = "";
     [ObservableProperty] private string _stationTracks = "";

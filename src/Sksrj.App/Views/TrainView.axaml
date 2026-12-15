@@ -61,6 +61,9 @@
               </Grid>
             </HeaderedContentControl>
           </Grid>
+          <HeaderedContentControl Classes="field" Header="Nazwa rozkładu w symulatorze">
+            <TextBox Text="{Binding SelectedTimetable.SimName}" Watermark="pusta = rodzaj i numer pociągu, np. ROJ63215" ToolTip.Tip="Nazwa pliku eksportu i nazwa podawana w trainset scenariusza" />
+          </HeaderedContentControl>
           <Grid ColumnDefinitions="*,16,*,8,Auto">
             <HeaderedContentControl Classes="field" Header="Relacja – od">
               <TextBox Text="{Binding SelectedTimetable.RelationFrom}" Watermark="pusta = nazwa pierwszego posterunku" />

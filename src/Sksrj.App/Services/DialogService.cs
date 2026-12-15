@@ -21,6 +21,7 @@ public interface IDialogService
     Task<string?> OpenProjectAsync();
     Task<string?> SaveProjectAsync(string suggestedName);
     Task<string?> SavePdfAsync(string suggestedName);
+    Task<string?> SaveSimulatorAsync(string suggestedName);
     Task<string?> OpenSceneryAsync();
     Task<string?> SaveSceneryAsync(string suggestedName);
     Task<bool> ConfirmAsync(string title, string message, string ok = "OK", string cancel = "Anuluj");
@@ -60,6 +61,19 @@ public sealed class DialogService : IDialogService
             SuggestedFileName = suggestedName,
             DefaultExtension = "sksrj",
             FileTypeChoices = new[] { ProjectType },
+            ShowOverwritePrompt = true,
+        });
+        return res?.TryGetLocalPath();
+    }
+
+    public async Task<string?> SaveSimulatorAsync(string suggestedName)
+    {
+        var res = await _owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Eksport rozkładu do symulatora MaSzyna",
+            SuggestedFileName = suggestedName,
+            DefaultExtension = "json",
+            FileTypeChoices = new[] { JsonType },
             ShowOverwritePrompt = true,
         });
         return res?.TryGetLocalPath();

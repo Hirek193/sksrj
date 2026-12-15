@@ -68,6 +68,7 @@ z trasami rzeczywistymi i **fikcyjnymi**.
 - **Tryb ciemny schematu** – przełącznik na pasku narzędzi (eksport PDF pozostaje jasny).
 - **Auto-kilometraż** linii według długości rysunku, eksport schematu do PDF (A3) z legendą.
 - **Import rozkładów MaSzyny** (pliki tekstowe `*.txt` z katalogu rozkładów scenerii): posterunki, kilometraż, prędkości, skróty i jedno-/dwutorowość trafiają na schemat jako linia, a opcjonalnie powstaje karta pociągu z godzinami, czasami jazdy i składem z pliku.
+- **Eksport do symulatora** – rozkład pociągu w jednym pliku JSON z godzinami, nazwami W4 do zaliczania posterunków i rysunkiem karty, który symulator pokazuje pod F2 ([opis formatu](docs/format-symulatora.md)).
 - **Schemat jako osobny plik** (`*.sksrjs`) – eksport schematu i import do innego projektu (import działa też z projektu `*.sksrj`).
 
 ### Trasa pociągu ze schematu
@@ -195,6 +196,7 @@ odwzorowanie przykładowej karty z Załącznika 5 do Ir-11.
 ```bash
 dotnet run --project tools/Sksrj.Cli -- projekt.sksrj wynik.pdf [indeks|all] [a5|a4]   # karty
 dotnet run --project tools/Sksrj.Cli -- --scheme projekt.sksrj schemat.pdf             # schemat
+dotnet run --project tools/Sksrj.Cli -- --sim projekt.sksrj katalog [indeks|all]       # rozkłady dla symulatora
 dotnet run --project tools/Sksrj.Cli -- --sample katalog                               # przykłady
 ```
 

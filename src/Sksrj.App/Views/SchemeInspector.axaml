@@ -101,6 +101,14 @@
                 <TextBox Classes="multiline" MinHeight="52" Text="{Binding Abbreviations}" />
               </HeaderedContentControl>
               <Grid ColumnDefinitions="*,10,*">
+                <HeaderedContentControl Classes="field" Header="Nazwa w W4 scenerii">
+                  <TextBox Text="{Binding SimName}" Watermark="pusta = nazwa posterunku" ToolTip.Tip="Po tej nazwie symulator zalicza posterunek (PassengerStopPoint:nazwa). „-” = punkt tylko w karcie, symulator go nie zalicza." />
+                </HeaderedContentControl>
+                <HeaderedContentControl Grid.Column="2" Classes="field" Header="Oznaczenia symulatora">
+                  <TextBox Text="{Binding SimTags}" Watermark="np. R2, @" ToolTip.Tip="Dopisywane do wyposażenia posterunku, nie drukowane: kanał radia (R2), @ – zmiana kierunku, flagi obsługi (drzwi_centralne=tak, stopien=nie…)" />
+                </HeaderedContentControl>
+              </Grid>
+              <Grid ColumnDefinitions="*,10,*">
                 <HeaderedContentControl Classes="field" Header="Postój [min] (puste = § 22)">
                   <TextBox Text="{Binding DefaultDwell}" />
                 </HeaderedContentControl>

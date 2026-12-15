@@ -586,6 +586,7 @@ public partial class MainViewModel
     {
         nameof(RoutePoint.Name), nameof(RoutePoint.Bold), nameof(RoutePoint.Uppercase), nameof(RoutePoint.TypeSuffix),
         nameof(RoutePoint.Km), nameof(RoutePoint.Line), nameof(RoutePoint.Abbreviations), nameof(RoutePoint.NoteTop), nameof(RoutePoint.NoteBottom),
+        nameof(RoutePoint.SimName), nameof(RoutePoint.SimTags),
     };
 
     private void OnTrackedItemChanged(object sender, string? prop)

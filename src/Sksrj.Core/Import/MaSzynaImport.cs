@@ -27,6 +27,8 @@ public sealed class MaSzynaStation
 {
     public string Name = "";
     public string Suffix = "";
+    /// <summary>Nazwa dokładnie tak, jak w pliku – po niej symulator zalicza posterunek.</summary>
+    public string RawName = "";
     public double Km;
     public string KmText = "";
     public string? Speed;
@@ -107,6 +109,7 @@ public static class MaSzynaImport
                 {
                     cur = new MaSzynaStation { KmText = kmText, Km = double.Parse(kmText.Replace(',', '.'), CultureInfo.InvariantCulture) };
                     (cur.Name, cur.Suffix) = SplitName(txt);
+                    cur.RawName = txt;
                     cur.SingleTrack = mid.Groups["tr"].Value == "1";
                     if (time.Length > 0 && time != "|") cur.Arrival = Clock(time);
                     cur.TravelTime = m.Groups["tt"].Value.Trim();
@@ -226,6 +229,7 @@ public static class MaSzynaImport
                     Name = display, TypeSuffix = isHalt ? "" : st.Suffix,
                     Kind = isHalt || traffic ? NodeKind.Stop : NodeKind.Station,
                     Passenger = isHalt || !traffic, Bold = !isHalt && !traffic,
+                    SimName = string.Equals(st.RawName.Replace('_', ' '), display, StringComparison.OrdinalIgnoreCase) ? "" : st.RawName,
                     Abbreviations = st.Abbreviations, X = Snap(x), Y = Snap(y),
                     LabelSide = ids.Count % 2 == 0 ? LabelSide.Top : LabelSide.Bottom,
                     DefaultStopKinds = isHalt || !traffic ? "ph" : "",
